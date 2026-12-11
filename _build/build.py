@@ -56,6 +56,22 @@ SCHEMA = {
                "https://www.linkedin.com/company/gardnermr"],
 }
 
+# Blog posts: slug, title, meta description, date, one-line summary. Body lives in _build/pages/blog/<slug>.html
+POSTS = [
+    ("still-working-at-65-do-you-need-part-b", "Still Working at 65: Do You Need Medicare Part B?",
+     "If you're still working at 65, you may be able to delay Part B. How the 20-employee rule, the 8-month window, COBRA and HSAs work in 2027.",
+     "2026-12-11", "How employer size, the 8-month window, COBRA and HSAs decide when to sign up."),
+    ("2027-irmaa-brackets", "2027 IRMAA Brackets: What Higher Earners Pay for Medicare",
+     "The 2027 IRMAA brackets for Medicare Part B, based on 2025 income, and how to ask Social Security to lower IRMAA after retirement.",
+     "2026-12-11", "The 2027 income brackets, what each pays for Part B, and how to appeal after retiring."),
+    ("turning-65-in-new-braunfels-medicare-checklist", "Turning 65 in New Braunfels? Your Medicare Checklist",
+     "A step-by-step Medicare checklist for turning 65 in New Braunfels and the Comal County area: sign-up window, coverage dates and local help.",
+     "2026-12-11", "Your sign-up window, when coverage starts, and what to do month by month."),
+    ("medicare-supplement-vs-medicare-advantage", "Medicare Supplement vs. Medicare Advantage: How to Choose",
+     "How Medicare Supplement (Medigap) and Medicare Advantage compare on doctors, costs, drug coverage, travel and switching later.",
+     "2026-12-11", "The two paths side by side, and the questions that decide which fits you."),
+]
+
 def esc(s): return s.replace("&", "&amp;").replace('"', "&quot;")
 
 def head(title, desc, url):
@@ -80,7 +96,7 @@ def head(title, desc, url):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/site.css?v=8">
 """
 
 def header(active):
@@ -143,13 +159,37 @@ def footer():
 
 def build():
     urls = []
-    for slug, out, title, desc, active in PAGE_LIST:
+    idx = "".join(f'<a class="card" href="/blog/{p[0]}/"><span class="eyebrow" style="margin-bottom:8px">December 11, 2026</span><h3>{p[1].replace("&", "&amp;")}</h3><p>{p[4]}</p><span class="more">Read the article &rarr;</span></a>' for p in POSTS)
+    open(os.path.join(PAGES, "blog-index.html"), "w").write(
+        '<section class="dark page-hero"><div class="wrap"><span class="eyebrow">Articles</span><h1>Medicare &amp; retirement, answered.</h1>'
+        '<p class="lead">Straightforward articles on Medicare, turning 65 and retirement income, written by our team and checked against official sources.</p></div></section>'
+        f'<section><div class="wrap"><div class="grid g2">{idx}</div></div></section>')
+    pages = list(PAGE_LIST) + [("blog-index", "blog/index.html", "Medicare & Retirement Articles | Gardner Medicare & Retirement",
+        "Articles on Medicare, turning 65, IRMAA and retirement income from Gardner Medicare & Retirement in New Braunfels, TX.", "resources")]
+    pages += [("blog/" + p[0], f"blog/{p[0]}/index.html", p[1] + " | Gardner Medicare & Retirement", p[2], "resources") for p in POSTS]
+    for slug, out, title, desc, active in pages:
         body = open(os.path.join(PAGES, slug + ".html")).read()
         body = body.replace("{{BOOK}}", BOOK).replace("{{TEL}}", TEL).replace("{{PHONE}}", PHONE)
         url = SITE + "/" + (out[:-len("index.html")])
         extra = ""
         if slug == "home":
             extra = '<script type="application/ld+json">' + json.dumps(SCHEMA) + "</script>\n"
+        if slug.startswith("blog/"):
+            ps = slug[5:]
+            post = [x for x in POSTS if x[0] == ps][0]
+            extra += '<script type="application/ld+json">' + json.dumps({
+                "@context": "https://schema.org", "@type": "BlogPosting", "headline": post[1], "description": post[2],
+                "datePublished": post[3], "dateModified": post[3], "mainEntityOfPage": url,
+                "author": {"@type": "Person", "name": "CJ Gardner", "jobTitle": "Founder & CEO", "url": SITE + "/about/"},
+                "publisher": {"@type": "Organization", "name": "Gardner Medicare & Retirement", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}},
+                "image": SITE + "/og-image.jpg"}) + "</script>\n"
+            others = [x for x in POSTS if x[0] != ps][:3]
+            body = (f'<section class="dark page-hero"><div class="wrap"><span class="eyebrow"><a href="/blog/" style="color:inherit;text-decoration:none">Articles</a></span>'
+                    f'<h1>{post[1].replace("&", "&amp;")}</h1><p class="byline">By CJ Gardner, Founder &amp; CEO · December 11, 2026</p></div></section>'
+                    f'<section><div class="wrap prose article">{body}</div></section>'
+                    '<section class="paper"><div class="wrap"><span class="eyebrow">Keep reading</span><div class="grid g3" style="margin-top:20px">'
+                    + "".join(f'<a class="card" href="/blog/{o[0]}/"><h3>{o[1].replace("&", "&amp;")}</h3><p>{o[4]}</p><span class="more">Read &rarr;</span></a>' for o in others)
+                    + '</div></div></section>')
         m = re.search(r"<!--FAQ(.*?)-->", body, re.S)
         if m:
             extra += '<script type="application/ld+json">' + m.group(1).strip() + "</script>\n"
@@ -164,7 +204,7 @@ def build():
     urls += [SITE + "/resources/guides/turning-65-roadmap.pdf", SITE + "/resources/guides/medicare-supplement-vs-medicare-advantage.pdf"]
     sm += "".join(f"  <url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(sm)
-    print("built", len(PAGE_LIST), "pages")
+    print("built", len(pages), "pages")
 
 if __name__ == "__main__":
     build()

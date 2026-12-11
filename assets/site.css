@@ -157,3 +157,9 @@ details p{margin-top:12px;color:var(--muted)}
 .guide{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:start}
 .guide img{border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(31,38,46,.12)}
 @media(max-width:520px){.guide{grid-template-columns:1fr}.guide img{max-width:220px}}
+
+.byline{color:#b9bfc4;margin-top:16px;font-size:16px}
+.article{font-size:19px}
+.article h2{font-size:34px}
+.article p,.article li{color:var(--text)}
+.article .note{font-size:17px}
