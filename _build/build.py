@@ -20,7 +20,7 @@ PAGE_LIST = [
      "Independent, family-run insurance agency in New Braunfels, TX. Free help with Medicare, retirement income, and health insurance for individuals, families and small businesses.", ""),
     ("medicare", "medicare/index.html", "Medicare Help in New Braunfels, TX | Gardner Medicare & Retirement",
      "Turning 65 or already on Medicare? Learn how Parts A, B, C and D, Medicare Supplement and Medicare Advantage work, plus key enrollment dates. Free local help.", "medicare"),
-    ("business-owners", "business-owners/index.html", "Medicare for Business Owners & High Earners | Gardner Medicare & Retirement",
+    ("business-owners", "business-owners/index.html", "Retiring Soon? Medicare for Business Owners & High Earners | Gardner Medicare & Retirement",
      "Still working at 65, selling a business, or paying IRMAA? How Medicare works with employer coverage, COBRA, HSAs and higher incomes. Free consultation.", "business-owners"),
     ("retirement", "retirement/index.html", "Retirement Income & Life Insurance | Gardner Medicare & Retirement",
      "Turn savings into dependable income and protect what you've built with annuities and life insurance. Independent help in New Braunfels, TX.", "retirement"),
@@ -39,8 +39,8 @@ PAGE_LIST = [
      "Privacy notice and disclaimers for Gardner Medicare & Retirement.", ""),
 ]
 
-NAV = [("medicare", "/medicare/", "Medicare"), ("business-owners", "/business-owners/", "Business Owners"),
-       ("retirement", "/retirement/", "Retirement"), ("health-insurance", "/health-insurance/", "Health Insurance"),
+NAV = [("medicare", "/medicare/", "Medicare"), ("business-owners", "/business-owners/", "Retiring Soon"),
+       ("retirement", "/retirement/", "Retirement"), ("health-insurance", "/health-insurance/", "Under 65 Health Insurance"),
        ("about", "/about/", "About"), ("reviews", "/reviews/", "Reviews")]
 
 SCHEMA = {
@@ -80,7 +80,7 @@ def head(title, desc, url):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=2">
 """
 
 def header(active):
@@ -90,7 +90,7 @@ def header(active):
     return f"""</head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="/"><img src="/assets/logo-navy.png" alt="Gardner Medicare &amp; Retirement" width="190" height="56"></a>
+  <a class="logo" href="/"><img src="/assets/logo-navy.png?v=2" alt="Gardner Medicare &amp; Retirement" height="54"></a>
   <nav class="nav" id="nav">{links}</nav>
   <div class="top-cta">
     <a class="top-phone" href="{TEL}">{PHONE}</a>
@@ -120,8 +120,8 @@ def footer():
     <p style="margin-top:12px;font-style:italic">Faith | Family | Future</p>
   </div>
   <div><h4>Help with</h4>
-    <a href="/medicare/">Medicare</a><a href="/business-owners/">Business owners &amp; high earners</a>
-    <a href="/retirement/">Retirement income</a><a href="/health-insurance/">Health insurance under 65</a>
+    <a href="/medicare/">Medicare</a><a href="/business-owners/">Retiring soon &amp; business owners</a>
+    <a href="/retirement/">Retirement income</a><a href="/health-insurance/">Under 65 health insurance</a>
     <a href="/2027-medicare-numbers/">2027 Medicare numbers</a></div>
   <div><h4>Company</h4>
     <a href="/about/">About us</a><a href="/reviews/">Reviews</a><a href="/book/">Book a free call</a><a href="/privacy/">Privacy &amp; disclaimers</a></div>

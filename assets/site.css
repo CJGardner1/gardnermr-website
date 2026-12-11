@@ -29,8 +29,9 @@ p+p{margin-top:14px}
 /* header */
 .top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:84px;gap:18px}
-.logo img{width:190px}
-.nav{display:flex;gap:22px;align-items:center}
+.logo{flex-shrink:0}
+.logo img{height:54px;width:auto}
+.nav{display:flex;gap:20px;align-items:center}
 .nav a,.top-phone,.top .btn{white-space:nowrap}
 .nav a{color:var(--slate);text-decoration:none;font-size:15px;font-weight:500}
 .nav a:hover,.nav a[aria-current]{color:var(--blue)}
@@ -127,7 +128,7 @@ details p{margin-top:12px;color:var(--muted)}
   .hero .wrap{padding-top:36px;gap:30px}
   .hero img{height:380px;order:-1}
   .foot .wrap{grid-template-columns:1fr 1fr}
-  .logo img{width:140px}
+  .logo img{height:42px;width:auto}
   .top .btn{padding:10px 14px;font-size:13px}
   .callbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60}
   .callbar a{flex:1;padding:16px;text-align:center;font-weight:600;text-decoration:none;color:#fff;background:var(--slate)}
@@ -135,3 +136,6 @@ details p{margin-top:12px;color:var(--muted)}
   .foot{padding-bottom:90px}
 }
 @media(max-width:520px){.g4{grid-template-columns:1fr}.foot .wrap{grid-template-columns:1fr}}
+
+.team-card{display:flex;gap:22px;align-items:center;max-width:640px}
+.avatar{flex-shrink:0;width:76px;height:76px;border-radius:50%;background:var(--slate);color:#fff;font:600 32px var(--serif);display:flex;align-items:center;justify-content:center}
