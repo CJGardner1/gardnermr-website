@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Builds the gardnermr.com pages. Run: python3 _build/build.py
+Each page = shared header + body from _build/pages/<slug>.html + shared footer.
+Edit the page body files, then run this script. Netlify serves the output."""
+import json, os, re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = os.path.join(ROOT, "_build", "pages")
+SITE = "https://gardnermr.com"
+BOOK = "/book/"
+PHONE = "(830) 360-9673"
+TEL = "tel:+18303609673"
+TPMO = ("We do not offer every plan available in your area. Currently we represent 7 organizations "
+        "which offer 45 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get "
+        "information on all of your options.")
+
+# slug, output path, title, description, nav key
+PAGE_LIST = [
+    ("home", "index.html", "Gardner Medicare & Retirement | Medicare & Health Insurance, New Braunfels TX",
+     "Independent, family-run insurance agency in New Braunfels, TX. Free help with Medicare, retirement income, and health insurance for individuals, families and small businesses.", ""),
+    ("medicare", "medicare/index.html", "Medicare Help in New Braunfels, TX | Gardner Medicare & Retirement",
+     "Turning 65 or already on Medicare? Learn how Parts A, B, C and D, Medicare Supplement and Medicare Advantage work, plus key enrollment dates. Free local help.", "medicare"),
+    ("business-owners", "business-owners/index.html", "Medicare for Business Owners & High Earners | Gardner Medicare & Retirement",
+     "Still working at 65, selling a business, or paying IRMAA? How Medicare works with employer coverage, COBRA, HSAs and higher incomes. Free consultation.", "business-owners"),
+    ("retirement", "retirement/index.html", "Retirement Income & Life Insurance | Gardner Medicare & Retirement",
+     "Turn savings into dependable income and protect what you've built with annuities and life insurance. Independent help in New Braunfels, TX.", "retirement"),
+    ("health-insurance", "health-insurance/index.html", "Health Insurance Under 65 & Small Business Plans | Gardner Medicare & Retirement",
+     "Individual and family health insurance before Medicare, plus group health benefits for small businesses. Independent agency in New Braunfels, TX.", "health-insurance"),
+    ("about", "about/index.html", "About CJ & Maryssa Gardner | Gardner Medicare & Retirement",
+     "Meet the family behind Gardner Medicare & Retirement, an independent insurance agency in New Braunfels, Texas.", "about"),
+    ("reviews", "reviews/index.html", "Client Reviews | Gardner Medicare & Retirement",
+     "What clients say about working with Gardner Medicare & Retirement in New Braunfels, Texas.", "reviews"),
+    ("numbers-2027", "2027-medicare-numbers/index.html", "2027 Medicare & Social Security Numbers | Gardner Medicare & Retirement",
+     "2027 Part B premium, deductibles, IRMAA brackets, Part D cap and Social Security cost-of-living adjustment, from CMS and SSA.", "numbers"),
+    ("book", "book/index.html", "Book a Free Consultation | Gardner Medicare & Retirement",
+     "Pick a time for a free, no-pressure call or meeting about Medicare, retirement income or health insurance.", "book"),
+    ("notfound", "404.html", "Page Not Found | Gardner Medicare & Retirement", "Page not found.", ""),
+    ("privacy", "privacy/index.html", "Privacy & Disclaimers | Gardner Medicare & Retirement",
+     "Privacy notice and disclaimers for Gardner Medicare & Retirement.", ""),
+]
+
+NAV = [("medicare", "/medicare/", "Medicare"), ("business-owners", "/business-owners/", "Business Owners"),
+       ("retirement", "/retirement/", "Retirement"), ("health-insurance", "/health-insurance/", "Health Insurance"),
+       ("about", "/about/", "About"), ("reviews", "/reviews/", "Reviews")]
+
+SCHEMA = {
+    "@context": "https://schema.org", "@type": "InsuranceAgency", "name": "Gardner Medicare & Retirement",
+    "url": SITE + "/", "logo": SITE + "/icon-512.png", "image": SITE + "/og-image.jpg",
+    "telephone": "+1-830-360-9673", "email": "info@gardnermr.com", "foundingDate": "2023-04",
+    "address": {"@type": "PostalAddress", "addressLocality": "New Braunfels", "addressRegion": "TX", "addressCountry": "US"},
+    "areaServed": ["New Braunfels, TX", "San Antonio, TX", "Seguin, TX", "San Marcos, TX", "Boerne, TX", "Schertz, TX", "Canyon Lake, TX"],
+    "openingHoursSpecification": [{"@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"}],
+    "sameAs": ["https://www.facebook.com/thegardnermr", "https://www.instagram.com/thegardnermr/",
+               "https://www.youtube.com/@thegardnermr", "https://www.tiktok.com/@thegardnermr",
+               "https://www.linkedin.com/company/gardnermr"],
+}
+
+def esc(s): return s.replace("&", "&amp;").replace('"', "&quot;")
+
+def head(title, desc, url):
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gardner Medicare &amp; Retirement">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+"""
+
+def header(active):
+    links = "".join(
+        f'<a href="{href}"' + (' aria-current="page"' if key == active else "") + f">{label}</a>"
+        for key, href, label in NAV)
+    return f"""</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="/assets/logo-navy.png" alt="Gardner Medicare &amp; Retirement" width="190" height="56"></a>
+  <nav class="nav" id="nav">{links}</nav>
+  <div class="top-cta">
+    <a class="top-phone" href="{TEL}">{PHONE}</a>
+    <a class="btn btn-blue" href="{BOOK}">Book a Free Call</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'Close':'Menu'">Menu</button>
+  </div>
+</div></header>
+<main>
+"""
+
+def cta():
+    return f"""<section class="dark cta"><div class="wrap">
+  <span class="eyebrow">Free consultation</span>
+  <h2>Let's talk it through.</h2>
+  <p class="lead">One conversation, no cost and no pressure. We'll look at where you are, answer your questions, and lay out your options.</p>
+  <div class="btns"><a class="btn btn-blue" href="{BOOK}">Book a Free Call</a><a class="btn btn-line" href="{TEL}">Call or Text {PHONE}</a></div>
+  <p class="tpmo">{TPMO}</p>
+</div></section>
+"""
+
+def footer():
+    return f"""</main>
+<footer class="foot"><div class="wrap">
+  <div>
+    <img src="/assets/logo-chrome.png" alt="Gardner Medicare &amp; Retirement" loading="lazy">
+    <p>An independent, family-run insurance agency based in New Braunfels, Texas.</p>
+    <p style="margin-top:12px;font-style:italic">Faith | Family | Future</p>
+  </div>
+  <div><h4>Help with</h4>
+    <a href="/medicare/">Medicare</a><a href="/business-owners/">Business owners &amp; high earners</a>
+    <a href="/retirement/">Retirement income</a><a href="/health-insurance/">Health insurance under 65</a>
+    <a href="/2027-medicare-numbers/">2027 Medicare numbers</a></div>
+  <div><h4>Company</h4>
+    <a href="/about/">About us</a><a href="/reviews/">Reviews</a><a href="/book/">Book a free call</a><a href="/privacy/">Privacy &amp; disclaimers</a></div>
+  <div><h4>Contact</h4>
+    <a href="{TEL}">{PHONE}</a><a href="mailto:info@gardnermr.com">info@gardnermr.com</a>
+    <span style="display:block;margin-top:8px">Mon–Fri, 9 AM–6 PM</span>
+    <a href="https://www.facebook.com/thegardnermr" rel="noopener">Facebook</a><a href="https://www.instagram.com/thegardnermr/" rel="noopener">Instagram</a>
+    <a href="https://www.youtube.com/@thegardnermr" rel="noopener">YouTube</a><a href="https://www.linkedin.com/company/gardnermr" rel="noopener">LinkedIn</a></div>
+  <div class="legal">
+    <p>{TPMO}</p>
+    <p>Gardner Medicare &amp; Retirement is an independent insurance agency. Not affiliated with or endorsed by the U.S. government or the federal Medicare program. We do not provide investment, tax or legal advice.</p>
+    <p>&copy; 2026 Gardner Medicare &amp; Retirement</p>
+  </div>
+</div></footer>
+<div class="callbar"><a href="{TEL}">Call or Text</a><a href="{BOOK}">Book a Free Call</a></div>
+</body>
+</html>
+"""
+
+def build():
+    urls = []
+    for slug, out, title, desc, active in PAGE_LIST:
+        body = open(os.path.join(PAGES, slug + ".html")).read()
+        body = body.replace("{{BOOK}}", BOOK).replace("{{TEL}}", TEL).replace("{{PHONE}}", PHONE)
+        url = SITE + "/" + (out[:-len("index.html")])
+        extra = ""
+        if slug == "home":
+            extra = '<script type="application/ld+json">' + json.dumps(SCHEMA) + "</script>\n"
+        m = re.search(r"<!--FAQ(.*?)-->", body, re.S)
+        if m:
+            extra += '<script type="application/ld+json">' + m.group(1).strip() + "</script>\n"
+            body = body.replace(m.group(0), "")
+        html = head(title, desc, url) + extra + header(active) + body + (cta() if slug not in ("book", "privacy", "notfound") else "") + footer()
+        path = os.path.join(ROOT, out)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w").write(html)
+        if slug not in ("privacy", "notfound"):
+            urls.append(url)
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    sm += "".join(f"  <url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    open(os.path.join(ROOT, "sitemap.xml"), "w").write(sm)
+    print("built", len(PAGE_LIST), "pages")
+
+if __name__ == "__main__":
+    build()
