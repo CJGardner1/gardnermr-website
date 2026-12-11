@@ -28,8 +28,8 @@ PAGE_LIST = [
      "Individual and family health insurance before Medicare, plus group health benefits for small businesses. Independent agency in New Braunfels, TX.", "health-insurance"),
     ("about", "about/index.html", "About CJ & Maryssa Gardner | Gardner Medicare & Retirement",
      "Meet the family behind Gardner Medicare & Retirement, an independent insurance agency in New Braunfels, Texas.", "about"),
-    ("reviews", "reviews/index.html", "Client Reviews | Gardner Medicare & Retirement",
-     "What clients say about working with Gardner Medicare & Retirement in New Braunfels, Texas.", "reviews"),
+    ("resources", "resources/index.html", "Free Medicare Guides & Resources | Gardner Medicare & Retirement",
+     "Free printable Medicare guides: Turning 65 Roadmap and Medicare Supplement vs. Medicare Advantage. Plus 2027 Medicare numbers, videos and official sources.", "resources"),
     ("numbers-2027", "2027-medicare-numbers/index.html", "2027 Medicare & Social Security Numbers | Gardner Medicare & Retirement",
      "2027 Part B premium, deductibles, IRMAA brackets, Part D cap and Social Security cost-of-living adjustment, from CMS and SSA.", "numbers"),
     ("book", "book/index.html", "Book a Free Consultation | Gardner Medicare & Retirement",
@@ -41,7 +41,7 @@ PAGE_LIST = [
 
 NAV = [("medicare", "/medicare/", "Medicare"), ("business-owners", "/business-owners/", "Retiring Soon"),
        ("retirement", "/retirement/", "Retirement"), ("health-insurance", "/health-insurance/", "Under 65 Health Insurance"),
-       ("about", "/about/", "About"), ("reviews", "/reviews/", "Reviews")]
+       ("about", "/about/", "About"), ("resources", "/resources/", "Resources")]
 
 SCHEMA = {
     "@context": "https://schema.org", "@type": "InsuranceAgency", "name": "Gardner Medicare & Retirement",
@@ -80,7 +80,7 @@ def head(title, desc, url):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=7">
 """
 
 def header(active):
@@ -124,7 +124,7 @@ def footer():
     <a href="/retirement/">Retirement income</a><a href="/health-insurance/">Under 65 health insurance</a>
     <a href="/2027-medicare-numbers/">2027 Medicare numbers</a></div>
   <div><h4>Company</h4>
-    <a href="/about/">About us</a><a href="/reviews/">Reviews</a><a href="/book/">Book a free call</a><a href="/privacy/">Privacy &amp; disclaimers</a></div>
+    <a href="/about/">About us</a><a href="/resources/">Resources</a><a href="/book/">Book a free call</a><a href="/privacy/">Privacy &amp; disclaimers</a></div>
   <div><h4>Contact</h4>
     <a href="{TEL}">{PHONE}</a><a href="mailto:info@gardnermr.com">info@gardnermr.com</a>
     <span style="display:block;margin-top:8px">Mon–Fri, 9 AM–6 PM</span>
@@ -161,6 +161,7 @@ def build():
         if slug not in ("privacy", "notfound"):
             urls.append(url)
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    urls += [SITE + "/resources/guides/turning-65-roadmap.pdf", SITE + "/resources/guides/medicare-supplement-vs-medicare-advantage.pdf"]
     sm += "".join(f"  <url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(sm)
     print("built", len(PAGE_LIST), "pages")

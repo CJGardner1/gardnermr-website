@@ -153,3 +153,7 @@ details p{margin-top:12px;color:var(--muted)}
   .hero-bg{min-height:0;background:linear-gradient(180deg,rgba(20,26,33,.05) 0%,rgba(20,26,33,.3) 22%,rgba(20,26,33,.92) 42%,var(--slate) 100%),url(/assets/hero-nb-aerial.jpg) 62% top/auto 380px no-repeat,var(--slate)}
   .hero-bg .wrap{padding-top:250px;padding-bottom:48px}
 }
+
+.guide{display:grid;grid-template-columns:170px 1fr;gap:22px;align-items:start}
+.guide img{border-radius:6px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(31,38,46,.12)}
+@media(max-width:520px){.guide{grid-template-columns:1fr}.guide img{max-width:220px}}
