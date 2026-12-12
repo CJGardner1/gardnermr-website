@@ -9,11 +9,11 @@ PAGES = os.path.join(ROOT, "_build", "pages")
 SITE = "https://gardnermr.com"
 BOOK = "/book/"
 CLASS = "https://webinar.gardner-mr.com/medicare101?utm_source=website&utm_medium=cta&utm_campaign=medicare101&utm_content="
-CLASS_POSTS = ("still-working-at-65-do-you-need-part-b", "turning-65-in-new-braunfels-medicare-checklist", "medicare-supplement-vs-medicare-advantage")
+CLASS_POSTS = ("medicare-parts-a-b-c-d-explained", "still-working-at-65-do-you-need-part-b", "turning-65-in-new-braunfels-medicare-checklist", "medicare-supplement-vs-medicare-advantage")
 
 def class_box(where, heading="Not ready to talk yet? Start with a free class."):
     return (f'<aside class="class-box"><div><span class="eyebrow">Free Medicare 101 class</span><h3>{heading}</h3>'
-            '<p>Live on Zoom, about 45 minutes plus Q&amp;A. Tuesdays at 11 AM and 6 PM, Thursdays at 6 PM, Saturdays at 11 AM (Central). Free, with no sales pitch.</p></div>'
+            '<p>Live on Zoom, about 45 minutes plus Q&amp;A. Tuesdays at 11 AM and 6 PM, Thursdays at 6 PM, Saturdays at 11 AM (Central). Free to attend.</p></div>'
             f'<a class="btn btn-blue" href="{CLASS}{where}">Save My Seat</a></aside>')
 PHONE = "(830) 360-9673"
 TEL = "tel:+18303609673"
@@ -39,6 +39,10 @@ PAGE_LIST = [
      "Free printable Medicare guides: Turning 65 Roadmap and Medicare Supplement vs. Medicare Advantage. Plus 2027 Medicare numbers, videos and official sources.", "resources"),
     ("calculators", "calculators/index.html", "Medicare Part B & Part D Late Penalty Calculators (2027) | Gardner Medicare & Retirement",
      "Free calculators to estimate the Medicare Part B and Part D late enrollment penalty, using 2027 numbers from CMS and the Medicare & You handbook.", "resources"),
+    ("forms", "forms/index.html", "Official Medicare Forms: Part B, IRMAA, Easy Pay | Gardner Medicare & Retirement",
+     "Links to official Medicare forms: CMS-40B Part B enrollment, CMS-L564 employer coverage, SSA-44 IRMAA appeal, Medicare Easy Pay and more.", "resources"),
+    ("learn-medicare", "learn-medicare/index.html", "Learn Medicare: Plain Guides to Parts, Plans & Costs (2027) | Gardner Medicare & Retirement",
+     "Short guides to Medicare Parts A-D, Medigap Plan G vs. N, Medicare Advantage, Part D, IRMAA, enrollment and penalties, using 2027 numbers.", "resources"),
     ("numbers-2027", "2027-medicare-numbers/index.html", "2027 Medicare & Social Security Numbers | Gardner Medicare & Retirement",
      "2027 Part B premium, deductibles, IRMAA brackets, Part D cap and Social Security cost-of-living adjustment, from CMS and SSA.", "numbers"),
     ("book", "book/index.html", "Book a Free Consultation | Gardner Medicare & Retirement",
@@ -67,6 +71,21 @@ SCHEMA = {
 
 # Blog posts: slug, title, meta description, date, one-line summary. Body lives in _build/pages/blog/<slug>.html
 POSTS = [
+    ("medicare-parts-a-b-c-d-explained", "Medicare Parts A, B, C and D, Explained",
+     "What Medicare Parts A, B, C and D cover, what they cost in 2027, and where a Medicare Supplement fits.",
+     "2026-12-11", "Hospital, medical, Medicare Advantage and drug coverage, with 2027 costs."),
+    ("medigap-plan-g-vs-plan-n", "Medigap Plan G vs. Plan N: What's the Difference?",
+     "Medicare Supplement Plan G vs. Plan N: what both cover, the $20 and $50 copays, excess charges, and how to choose.",
+     "2026-12-11", "What both cover, where they differ, and who each one tends to fit."),
+    ("how-medicare-advantage-works", "How Medicare Advantage Works",
+     "How Medicare Advantage (Part C) plans work: networks, the yearly out-of-pocket limit, prior authorization, extras and switching.",
+     "2026-12-11", "Networks, the yearly cost limit, extras, and the trade-offs."),
+    ("medicare-part-d-2027-drug-cap", "Medicare Part D in 2027: The $2,400 Drug Cap",
+     "Medicare Part D in 2027: the $2,400 out-of-pocket cap, $700 maximum deductible, $35 insulin, and the payment plan.",
+     "2026-12-11", "The $2,400 cap, the $700 deductible, insulin and the payment plan."),
+    ("what-medicare-doesnt-cover", "What Medicare Doesn't Cover",
+     "What Original Medicare doesn't cover, like dental, vision, hearing aids and long-term care, and ways to fill the gaps.",
+     "2026-12-11", "Dental, vision, hearing, long-term care and the costs it leaves behind."),
     ("still-working-at-65-do-you-need-part-b", "Still Working at 65: Do You Need Medicare Part B?",
      "If you're still working at 65, you may be able to delay Part B. How the 20-employee rule, the 8-month window, COBRA and HSAs work in 2027.",
      "2026-12-11", "How employer size, the 8-month window, COBRA and HSAs decide when to sign up."),
@@ -83,7 +102,7 @@ POSTS = [
 
 def esc(s): return s.replace("&", "&amp;").replace('"', "&quot;")
 
-def head(title, desc, url):
+def head(title, desc, url, og="/og-image.jpg"):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -101,11 +120,11 @@ def head(title, desc, url):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/og-image.jpg">
+<meta property="og:image" content="{SITE}{og}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=10">
+<link rel="stylesheet" href="/assets/site.css?v=11">
 """
 
 def header(active):
@@ -126,11 +145,48 @@ def header(active):
 <main>
 """
 
-def cta():
+SHORT = {
+    "medicare-parts-a-b-c-d-explained": "Part A is hospital insurance, Part B is medical insurance, Part C (Medicare Advantage) is a private plan that bundles them, and Part D covers prescriptions. In 2027, most people pay $0 for Part A and $209.40 a month for Part B.",
+    "medigap-plan-g-vs-plan-n": "Both cover most of what Original Medicare leaves behind, and neither pays the $292 Part B deductible. Plan G covers Part B excess charges and has no copays. Plan N usually costs less each month, but you pay up to $20 for some office visits and up to $50 for ER visits.",
+    "how-medicare-advantage-works": "A Medicare Advantage plan is a private, Medicare-approved plan that covers everything Original Medicare does, usually includes drug coverage, and has a yearly limit on what you pay. In exchange, you usually use a network and may need approval for some care.",
+    "medicare-part-d-2027-drug-cap": "In 2027, your out-of-pocket costs for covered drugs are capped at $2,400, the deductible is no more than $700, and covered insulin is no more than $35 a month. Skipping Part D without other creditable coverage can mean a lifelong penalty.",
+    "what-medicare-doesnt-cover": "Original Medicare doesn't cover most dental care, eye exams for glasses, hearing aids, non-medical long-term care or routine physicals, and has no yearly cap on your 20% share. Supplements, Medicare Advantage or separate policies can fill the gaps.",
+    "still-working-at-65-do-you-need-part-b": "It depends mostly on your employer's size. With 20 or more employees, the job plan usually pays first and many people can wait on Part B without a penalty. With fewer than 20, Medicare usually pays first, so skipping Part B can leave big bills. COBRA and retiree plans don't count.",
+    "2027-irmaa-brackets": "If your 2025 income was above $112,000 (single) or $224,000 (joint), you'll pay more than the standard $209.40 Part B premium in 2027, plus an extra amount for Part D. If your income has dropped because you retired or cut back on work, you can ask Social Security to use the lower amount.",
+    "turning-65-in-new-braunfels-medicare-checklist": "You have a 7-month window: the 3 months before your 65th birthday month, the birthday month, and the 3 months after. Sign up in the first 3 months and coverage usually starts the 1st of your birthday month. Start planning about 6 months ahead.",
+    "medicare-supplement-vs-medicare-advantage": "A Medicare Supplement costs more each month but lets you see any doctor in the U.S. who takes Medicare, with predictable bills. Medicare Advantage often has a lower premium and extras, but uses networks and copays. Your first choice matters, because switching to a Supplement later may require health questions.",
+}
+
+REVIEWS = {
+    "medicare": [("I wanted to make some major changes to my coverage for 2027. A family member recommended C. J. I am so pleased with the outcome. He is very knowledgeable about the different plans.", "Pam D."),
+                 ("CJ Gardner assisted both my wife and I in setting up our Plan B and D for this year. CJ is extremely knowledgeable and made this process simple and painless.", "Richard C."),
+                 ("I really appreciate having CJ on an annual review to help me look into any changes with Medicare I should be aware of.", "Wayne J.")],
+    "about": [("CJ is a very knowledgeable insurance advisor. He is meticulous and checks multiple avenues for the most cost effective solution.", "Dianna L."),
+              ("CJ is great to work with. He was very patient in answering all my questions and explained everything thoroughly.", "Michelle W."),
+              ("C.J. is a very professional agent, a great listener and honestly helps with benefits choices. I would recommend him to friends and family.", "Marina G.")],
+}
+
+def reviews(key):
+    cards = "".join(f'<div class="card"><p class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p><p class="quote">"{q}"</p><p class="who">{n} &middot; Google review</p></div>' for q, n in REVIEWS[key])
+    return ('<section class="paper"><div class="wrap"><span class="eyebrow">Client reviews</span><h2>What our clients say.</h2>'
+            f'<div class="grid g3" style="margin-top:28px">{cards}</div>'
+            '<p style="margin-top:24px"><a href="https://www.google.com/maps/search/?api=1&amp;query=Gardner+Medicare+%26+Retirement+New+Braunfels" rel="noopener">See our reviews on Google &rarr;</a></p></div></section>')
+
+CTA_LINES = {
+    "medicare": ("Not sure which path fits?", "We'll walk through your doctors, prescriptions and budget, then lay out Medicare Supplement and Medicare Advantage options side by side."),
+    "business-owners": ("Let's map out your dates.", "Employer size, COBRA, HSAs and IRMAA all change the timing. We'll put your Part B date and costs in writing so nothing is missed."),
+    "retirement": ("Talk through your income plan.", "We'll look at what you have, what you'll need each month, and whether an annuity or life insurance fits. No obligation."),
+    "health-insurance": ("Compare your options.", "Tell us who needs coverage and which doctors matter, and we'll compare plans for you, or for your team."),
+    "about": ("We'd love to meet you.", "Whether you're turning 65 or reviewing a plan you already have, start with a conversation."),
+    "calculators": ("Want us to check your dates?", "A late penalty lasts as long as you have the coverage. We'll confirm your dates and help you avoid one, or keep it as small as possible."),
+}
+
+def cta(slug=""):
+    h, p = CTA_LINES.get(slug, ("Let's talk it through.", "One conversation, no cost and no pressure. We'll look at where you are, answer your questions, and lay out your options."))
     return f"""<section class="dark cta"><div class="wrap">
   <span class="eyebrow">Free consultation</span>
-  <h2>Let's talk it through.</h2>
-  <p class="lead">One conversation, no cost and no pressure. We'll look at where you are, answer your questions, and lay out your options.</p>
+  <h2>{h}</h2>
+  <p class="lead">{p}</p>
   <div class="btns"><a class="btn btn-blue" href="{BOOK}">Book a Free Call</a><a class="btn btn-line" href="{TEL}">Call or Text {PHONE}</a></div>
   <p class="tpmo">{TPMO}</p>
 </div></section>
@@ -180,6 +236,7 @@ def build():
         body = open(os.path.join(PAGES, slug + ".html")).read()
         body = body.replace("{{BOOK}}", BOOK).replace("{{TEL}}", TEL).replace("{{PHONE}}", PHONE)
         body = re.sub(r"\{\{CLASS:([a-z0-9-]+)\}\}", lambda m: CLASS + m.group(1), body)
+        body = re.sub(r"\{\{REVIEWS:([a-z]+)\}\}", lambda m: reviews(m.group(1)), body)
         body = re.sub(r"\{\{CLASSBOX:([a-z0-9-]+)\}\}", lambda m: class_box(m.group(1)), body)
         url = SITE + "/" + (out[:-len("index.html")])
         extra = ""
@@ -193,11 +250,11 @@ def build():
                 "datePublished": post[3], "dateModified": post[3], "mainEntityOfPage": url,
                 "author": {"@type": "Person", "name": "CJ Gardner", "jobTitle": "Founder & CEO", "url": SITE + "/about/"},
                 "publisher": {"@type": "Organization", "name": "Gardner Medicare & Retirement", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}},
-                "image": SITE + "/og-image.jpg"}) + "</script>\n"
+                "image": SITE + "/assets/og/" + ps + ".png"}) + "</script>\n"
             others = [x for x in POSTS if x[0] != ps][:3]
             body = (f'<section class="dark page-hero"><div class="wrap"><span class="eyebrow"><a href="/blog/" style="color:inherit;text-decoration:none">Articles</a></span>'
                     f'<h1>{post[1].replace("&", "&amp;")}</h1><p class="byline">By CJ Gardner, Founder &amp; CEO · December 11, 2026</p></div></section>'
-                    f'<section><div class="wrap prose article">{body}{class_box({"still-working-at-65-do-you-need-part-b":"blog-still-working","turning-65-in-new-braunfels-medicare-checklist":"blog-turning65","medicare-supplement-vs-medicare-advantage":"blog-supp-vs-adv"}[ps]) if ps in CLASS_POSTS else ""}</div></section>'
+                    f'<section><div class="wrap prose article"><aside class="short-answer"><span class="eyebrow">The short answer</span><p>{SHORT.get(ps, "")}</p></aside>{body}{class_box({"still-working-at-65-do-you-need-part-b":"blog-still-working","turning-65-in-new-braunfels-medicare-checklist":"blog-turning65","medicare-supplement-vs-medicare-advantage":"blog-supp-vs-adv","medicare-parts-a-b-c-d-explained":"blog-parts"}[ps]) if ps in CLASS_POSTS else ""}</div></section>'
                     '<section class="paper"><div class="wrap"><span class="eyebrow">Keep reading</span><div class="grid g3" style="margin-top:20px">'
                     + "".join(f'<a class="card" href="/blog/{o[0]}/"><h3>{o[1].replace("&", "&amp;")}</h3><p>{o[4]}</p><span class="more">Read &rarr;</span></a>' for o in others)
                     + '</div></div></section>')
@@ -205,7 +262,8 @@ def build():
         if m:
             extra += '<script type="application/ld+json">' + m.group(1).strip() + "</script>\n"
             body = body.replace(m.group(0), "")
-        html = head(title, desc, url) + extra + header(active) + body + (cta() if slug not in ("book", "privacy", "notfound") else "") + footer()
+        og = ("/assets/og/" + slug[5:] + ".png") if slug.startswith("blog/") else (("/assets/og/" + slug + ".png") if slug in ("calculators", "learn-medicare", "forms") else "/og-image.jpg")
+        html = head(title, desc, url, og) + extra + header(active) + body + (cta(slug) if slug not in ("book", "privacy", "notfound") else "") + footer()
         path = os.path.join(ROOT, out)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w").write(html)
