@@ -1,0 +1,40 @@
+<script>
+/* Light brand layer for the follow-up pages of GHL funnel "Medicare 101 Webinar 2027"
+   (thank-you, webinar room, replay, 24-hour reminder, appointment thank-you).
+   Adds header/footer and brand fonts/colors; leaves GHL video, calendar and countdown widgets alone. */
+(function(){
+var SITE="https://gardnermr.com",PHONE="(830) 360-9673",TEL="tel:+18303609673";
+var TPMO="We do not offer every plan available in your area. Currently we represent 7 organizations which offer 45 products in your area. Please contact Medicare.gov, 1-800-MEDICARE, or your local State Health Insurance Program (SHIP) to get information on all of your options. Gardner Medicare &amp; Retirement is an independent insurance agency, not affiliated with or endorsed by the U.S. government or the federal Medicare program.";
+var CSS='body{background:#f7f7f5!important;font-family:Montserrat,Arial,sans-serif}'+
+'#gskin-top{position:sticky;top:0;z-index:999;background:#fff;border-bottom:1px solid #d9dcd6;font-family:Montserrat,Arial,sans-serif}'+
+'#gskin-top .w{max-width:1160px;margin:0 auto;padding:0 24px;height:76px;display:flex;align-items:center;justify-content:space-between}'+
+'#gskin-top img{height:48px;width:auto}#gskin-top span{font-size:15px;color:#5c656c}#gskin-top a{font-weight:600;color:#1f262e;text-decoration:none;font-size:17px}'+
+'#gskin-foot{background:#1f262e;color:#aeb5ba;font-family:Montserrat,Arial,sans-serif;font-size:13px;line-height:1.6;padding:32px 24px;text-align:center;margin-top:40px}'+
+'#gskin-foot p{max-width:860px;margin:0 auto 10px}#gskin-foot a{color:#d6d9dc}#gskin-foot .m{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;color:#fff;margin-top:14px}'+
+'.c-section:not([style*="url("]){background-color:transparent!important}'+
+'h1,h2,.c-headline h1,.c-headline h2{font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:600!important}'+
+'h1 *,h2 *{font-family:inherit!important}'+
+'.c-sub-headline,.c-paragraph,p{font-family:Montserrat,Arial,sans-serif!important}'+
+'.c-button a,.c-button button,button.btn{background:#2f5e8e!important;border-color:#2f5e8e!important;font-family:Montserrat,Arial,sans-serif!important;border-radius:6px!important}'+
+'#gskin-ty{text-align:center;max-width:720px;margin:36px auto 8px;padding:0 24px}#gskin-ty h1{font-size:44px;margin:0 0 10px;line-height:1.1}#gskin-ty p{font-size:18px;color:#5c656c;margin:0}'+
+'@media(max-width:700px){#gskin-top span.q{display:none}}';
+function red(c){var m=c.match(/[0-9]+/g);if(!m)return false;var r=+m[0],g=+m[1],b=+m[2];return r>170&&g<90&&b<90;}
+function go(){
+  if(document.getElementById("gskin-top"))return;
+  var f=document.createElement("link");f.rel="stylesheet";f.href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap";document.head.appendChild(f);
+  var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
+  var top=document.createElement("div");top.id="gskin-top";
+  top.innerHTML='<div class="w"><img src="'+SITE+'/assets/logo-navy.png?v=2" alt="Gardner Medicare &amp; Retirement"><span class="q">Questions? <a href="'+TEL+'">'+PHONE+'</a></span></div>';
+  document.body.insertBefore(top,document.body.firstChild);
+  var ft=document.createElement("footer");ft.id="gskin-foot";
+  ft.innerHTML='<p>'+TPMO+'</p><p>Gardner Medicare &amp; Retirement &middot; New Braunfels, Texas &middot; <a href="'+TEL+'">'+PHONE+'</a> &middot; <a href="'+SITE+'/privacy/">Privacy</a></p><p class="m">Faith | Family | Future</p>';
+  document.body.appendChild(ft);
+  if(/Thank You Video/i.test(document.title)){var ty=document.createElement("div");ty.id="gskin-ty";
+    ty.innerHTML='<h1>You&rsquo;re registered.</h1><p>Your Zoom link is on its way by text and email. Add the class to your calendar, and we&rsquo;ll send reminders before it starts. Questions? Call or text <a href="'+TEL+'">'+PHONE+'</a>.</p>';
+    top.parentNode.insertBefore(ty,top.nextSibling);}
+  setTimeout(function(){document.querySelectorAll("h1 *,h2 *,h1,h2").forEach(function(e){if(red(getComputedStyle(e).color))e.style.setProperty("color","#2f5e8e","important");});},1500);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+})();
+
+</script>

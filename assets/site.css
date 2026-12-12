@@ -163,3 +163,15 @@ details p{margin-top:12px;color:var(--muted)}
 .article h2{font-size:34px}
 .article p,.article li{color:var(--text)}
 .article .note{font-size:17px}
+
+/* Medicare 101 class call to action */
+.hero-note{margin-top:16px;font-size:16px;color:inherit;opacity:.85}
+.hero-note a{color:inherit;font-weight:600}
+section.tight{padding:44px 0 0}
+.class-box{display:flex;align-items:center;justify-content:space-between;gap:28px;background:#eef3f8;border:1px solid #cfdbe7;border-radius:10px;padding:28px 32px;margin:8px 0}
+.class-box h3{margin:4px 0 8px}
+.class-box p{margin:0;color:var(--muted);font-size:17px}
+.class-box .eyebrow{margin-bottom:4px}
+.class-box .btn{flex-shrink:0}
+.article .class-box{margin-top:40px}
+@media(max-width:760px){.class-box{flex-direction:column;align-items:flex-start;padding:24px}}

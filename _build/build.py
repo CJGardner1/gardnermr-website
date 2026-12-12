@@ -8,6 +8,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = os.path.join(ROOT, "_build", "pages")
 SITE = "https://gardnermr.com"
 BOOK = "/book/"
+CLASS = "https://webinar.gardner-mr.com/medicare101?utm_source=website&utm_medium=cta&utm_campaign=medicare101&utm_content="
+CLASS_POSTS = ("still-working-at-65-do-you-need-part-b", "turning-65-in-new-braunfels-medicare-checklist", "medicare-supplement-vs-medicare-advantage")
+
+def class_box(where, heading="Not ready to talk yet? Start with a free class."):
+    return (f'<aside class="class-box"><div><span class="eyebrow">Free Medicare 101 class</span><h3>{heading}</h3>'
+            '<p>Live on Zoom, about 45 minutes plus Q&amp;A. Tuesdays at 11 AM and 6 PM, Thursdays at 6 PM, Saturdays at 11 AM (Central). Free, with no sales pitch.</p></div>'
+            f'<a class="btn btn-blue" href="{CLASS}{where}">Save My Seat</a></aside>')
 PHONE = "(830) 360-9673"
 TEL = "tel:+18303609673"
 TPMO = ("We do not offer every plan available in your area. Currently we represent 7 organizations "
@@ -96,7 +103,7 @@ def head(title, desc, url):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=9">
 """
 
 def header(active):
@@ -170,6 +177,8 @@ def build():
     for slug, out, title, desc, active in pages:
         body = open(os.path.join(PAGES, slug + ".html")).read()
         body = body.replace("{{BOOK}}", BOOK).replace("{{TEL}}", TEL).replace("{{PHONE}}", PHONE)
+        body = re.sub(r"\{\{CLASS:([a-z0-9-]+)\}\}", lambda m: CLASS + m.group(1), body)
+        body = re.sub(r"\{\{CLASSBOX:([a-z0-9-]+)\}\}", lambda m: class_box(m.group(1)), body)
         url = SITE + "/" + (out[:-len("index.html")])
         extra = ""
         if slug == "home":
@@ -186,7 +195,7 @@ def build():
             others = [x for x in POSTS if x[0] != ps][:3]
             body = (f'<section class="dark page-hero"><div class="wrap"><span class="eyebrow"><a href="/blog/" style="color:inherit;text-decoration:none">Articles</a></span>'
                     f'<h1>{post[1].replace("&", "&amp;")}</h1><p class="byline">By CJ Gardner, Founder &amp; CEO · December 11, 2026</p></div></section>'
-                    f'<section><div class="wrap prose article">{body}</div></section>'
+                    f'<section><div class="wrap prose article">{body}{class_box({"still-working-at-65-do-you-need-part-b":"blog-still-working","turning-65-in-new-braunfels-medicare-checklist":"blog-turning65","medicare-supplement-vs-medicare-advantage":"blog-supp-vs-adv"}[ps]) if ps in CLASS_POSTS else ""}</div></section>'
                     '<section class="paper"><div class="wrap"><span class="eyebrow">Keep reading</span><div class="grid g3" style="margin-top:20px">'
                     + "".join(f'<a class="card" href="/blog/{o[0]}/"><h3>{o[1].replace("&", "&amp;")}</h3><p>{o[4]}</p><span class="more">Read &rarr;</span></a>' for o in others)
                     + '</div></div></section>')
