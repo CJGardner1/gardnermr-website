@@ -197,3 +197,13 @@ section.tight{padding:44px 0 0}
 .short-answer{background:#eef3f8;border-left:4px solid #2f5e8e;border-radius:8px;padding:22px 26px;margin:0 0 32px}
 .short-answer p{margin:6px 0 0;font-size:18px;line-height:1.6;color:var(--ink,#1F262E)}
 .card .stars{color:#c99a2e;letter-spacing:2px;margin:0 0 8px;font-size:18px}
+
+/* Declutter round */
+section.first{padding-top:56px}
+.paths{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.paths .btn{font-size:18px;padding:16px 26px}
+.hero-quote{margin-top:22px;font-family:var(--serif);font-size:21px;line-height:1.4;max-width:640px;opacity:.92}
+.hero-quote span{display:block;font-family:inherit;font-size:14px;letter-spacing:.06em;margin-top:6px;opacity:.75;font-family:Montserrat,sans-serif}
+.start-here ol{margin:10px 0 0;padding-left:22px;font-size:19px;line-height:1.9}
+.start-here a{font-weight:600}
+@media(max-width:560px){.paths .btn{width:100%;text-align:center}}
