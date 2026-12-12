@@ -1,0 +1,86 @@
+<section class="dark page-hero"><div class="wrap">
+  <span class="eyebrow"><a href="/resources/" style="color:inherit;text-decoration:none">Resources</a></span>
+  <h1>Medicare late penalty calculators.</h1>
+  <p class="lead">Missed your Part B or Part D sign-up window? Estimate what the late enrollment penalty could add to your monthly premium. Uses 2027 numbers from CMS and the official Medicare handbook.</p>
+  <div class="toc"><a href="#part-b">Part B penalty</a><a href="#part-d">Part D penalty</a><a href="#notes">How it works</a></div>
+</div></section>
+
+<section id="part-b"><div class="wrap">
+  <div class="calc">
+    <div>
+      <span class="eyebrow">Calculator 1</span>
+      <h2>Part B late penalty</h2>
+      <p>Your Part B premium may go up 10% for each <strong>full</strong> 12 months you could have had Part B but didn't sign up. You pay it for as long as you have Part B.</p>
+      <label>When did your Initial Enrollment Period end?<span>The last month of your 7-month window: 3 months after your 65th birthday month.</span>
+        <div class="mm"><select id="b-im"></select><select id="b-iy"></select></div></label>
+      <label>When does (or did) your Part B start?
+        <div class="mm"><select id="b-sm"></select><select id="b-sy"></select></div></label>
+      <label class="check"><input type="checkbox" id="b-emp"> I had health coverage from my own or my spouse's <strong>current job</strong> during that time</label>
+    </div>
+    <div class="result" id="b-out" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="paper" id="part-d"><div class="wrap">
+  <div class="calc">
+    <div>
+      <span class="eyebrow">Calculator 2</span>
+      <h2>Part D late penalty</h2>
+      <p>If you go 63 days or more in a row without Medicare drug coverage or other creditable drug coverage after your Initial Enrollment Period, Medicare adds 1% of the national base premium for each full month without coverage, for as long as you have Part D.</p>
+      <label>When did your Initial Enrollment Period end?
+        <div class="mm"><select id="d-im"></select><select id="d-iy"></select></div></label>
+      <label>When does (or did) your drug coverage start?
+        <div class="mm"><select id="d-sm"></select><select id="d-sy"></select></div></label>
+      <label>Months in between that you had <strong>other creditable</strong> drug coverage<span>For example, from a current or former employer, TRICARE or the VA. Enter 0 if none.</span>
+        <input type="number" id="d-cred" min="0" value="0" inputmode="numeric"></label>
+    </div>
+    <div class="result" id="d-out" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="notes"><div class="wrap prose">
+  <span class="eyebrow">How it works</span>
+  <h2>Before you rely on a number.</h2>
+  <ul>
+    <li><strong>These are estimates.</strong> Social Security decides the Part B penalty, and your drug plan tells you the Part D penalty after you enroll.</li>
+    <li><strong>You may not owe a Part B penalty</strong> if you had coverage from your own or your spouse's current job and sign up during your Special Enrollment Period, or if you qualify for a Medicare Savings Program. COBRA and retiree coverage don't count as current-job coverage.</li>
+    <li><strong>No Part D penalty with Extra Help.</strong> If you get Extra Help paying for drugs, you don't pay a late enrollment penalty.</li>
+    <li><strong>The Part D penalty can change each year,</strong> because the national base premium changes. For 2027 it's $41.33. The penalty is rounded to the nearest $0.10.</li>
+    <li><strong>Think you were charged in error?</strong> You can ask for a review. For Part D, it's due within 60 days of the date on your plan's letter.</li>
+  </ul>
+  <p class="note">Want us to look at your dates? <a href="{{BOOK}}">Book a free call</a> or call or text <a href="{{TEL}}">{{PHONE}}</a>.</p>
+  <p class="src">Sources: Medicare &amp; You 2027 (Part B and Part D late enrollment penalties); CMS, 2027 Medicare Parts A &amp; B premiums and deductibles ($209.40 Part B premium); CMS, Medicare Part D 2027 National Average Monthly Bid Amount Information ($41.33 base beneficiary premium). Checked December 11, 2026.</p>
+</div></section>
+
+<script>
+(function(){
+  var B=209.40, D=41.33, M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var now=new Date(), cy=now.getFullYear();
+  function fill(mId,yId,m,y){var ms=document.getElementById(mId),ys=document.getElementById(yId);
+    M.forEach(function(n,i){ms.add(new Option(n,i));}); for(var k=cy+3;k>=cy-25;k--){ys.add(new Option(k,k));}
+    ms.value=m; ys.value=y;}
+  function v(id){return parseInt(document.getElementById(id).value,10);}
+  function idx(m,y){return y*12+m;}
+  function money(n){return "$"+n.toFixed(2);}
+  fill("b-im","b-iy",11,cy-2); fill("b-sm","b-sy",2,cy);
+  fill("d-im","d-iy",6,cy-4); fill("d-sm","d-sy",0,cy-1);
+  function calcB(){
+    var out=document.getElementById("b-out"), gap=idx(v("b-sm"),v("b-sy"))-idx(v("b-im"),v("b-iy"));
+    if(document.getElementById("b-emp").checked){out.innerHTML='<span class="big">Likely $0</span><p>If you had coverage from a current job the whole time and sign up during your Special Enrollment Period (within 8 months after that job or coverage ends), you usually don’t pay a Part B penalty.</p><p class="small">Let us confirm your dates before you sign up.</p>';return;}
+    if(gap<=0){out.innerHTML='<span class="big">$0</span><p>Your Part B starts by the end of your Initial Enrollment Period, so there’s no late penalty.</p>';return;}
+    var yrs=Math.floor(gap/12), pct=yrs*10, add=Math.round(B*pct)/100;
+    out.innerHTML='<span class="label">Estimated penalty</span><span class="big">'+pct+'%</span><p>About <strong>'+money(add)+' more each month</strong> on top of the 2027 standard premium of '+money(B)+', or about '+money(add*12)+' a year, for as long as you have Part B.</p><p class="small">'+gap+' months without Part B = '+yrs+' full 12-month period'+(yrs===1?'':'s')+'. Only full 12-month periods count.</p>';
+  }
+  function calcD(){
+    var out=document.getElementById("d-out"), cred=Math.max(0,parseInt(document.getElementById("d-cred").value,10)||0);
+    var gap=idx(v("d-sm"),v("d-sy"))-idx(v("d-im"),v("d-iy"))-1, months=Math.max(0,gap-cred);
+    if(gap<=0){out.innerHTML='<span class="big">$0</span><p>Your drug coverage starts right after your Initial Enrollment Period, so there’s no late penalty.</p>';return;}
+    if(months<=2){out.innerHTML='<span class="big">Likely $0</span><p>A gap shorter than 63 days in a row usually doesn’t trigger a Part D penalty.</p>';return;}
+    var add=Math.round(months*0.01*D*10)/10;
+    out.innerHTML='<span class="label">Estimated penalty</span><span class="big">'+money(add)+'/mo</span><p>'+months+'% of the 2027 national base premium ('+money(D)+'), added to your drug plan premium each month, about <strong>'+money(add*12)+' a year</strong>, for as long as you have Part D.</p><p class="small">'+months+' full months without creditable drug coverage. Rounded to the nearest $0.10.</p>';
+  }
+  ["b-im","b-iy","b-sm","b-sy","b-emp"].forEach(function(i){document.getElementById(i).addEventListener("change",calcB);});
+  ["d-im","d-iy","d-sm","d-sy","d-cred"].forEach(function(i){var e=document.getElementById(i);e.addEventListener("change",calcD);e.addEventListener("input",calcD);});
+  calcB(); calcD();
+})();
+</script>

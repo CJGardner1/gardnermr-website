@@ -37,6 +37,8 @@ PAGE_LIST = [
      "Meet the family behind Gardner Medicare & Retirement, an independent insurance agency in New Braunfels, Texas.", "about"),
     ("resources", "resources/index.html", "Free Medicare Guides & Resources | Gardner Medicare & Retirement",
      "Free printable Medicare guides: Turning 65 Roadmap and Medicare Supplement vs. Medicare Advantage. Plus 2027 Medicare numbers, videos and official sources.", "resources"),
+    ("calculators", "calculators/index.html", "Medicare Part B & Part D Late Penalty Calculators (2027) | Gardner Medicare & Retirement",
+     "Free calculators to estimate the Medicare Part B and Part D late enrollment penalty, using 2027 numbers from CMS and the Medicare & You handbook.", "resources"),
     ("numbers-2027", "2027-medicare-numbers/index.html", "2027 Medicare & Social Security Numbers | Gardner Medicare & Retirement",
      "2027 Part B premium, deductibles, IRMAA brackets, Part D cap and Social Security cost-of-living adjustment, from CMS and SSA.", "numbers"),
     ("book", "book/index.html", "Book a Free Consultation | Gardner Medicare & Retirement",
@@ -103,7 +105,7 @@ def head(title, desc, url):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=9">
+<link rel="stylesheet" href="/assets/site.css?v=10">
 """
 
 def header(active):
