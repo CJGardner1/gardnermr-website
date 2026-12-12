@@ -15,9 +15,16 @@
     <div class="card"><h3>Part D</h3><p>Prescription drug coverage, from private plans approved by Medicare. In 2027, out-of-pocket drug costs are capped at $2,400.</p></div>
   </div>
   <h3 style="margin-top:46px">Then you choose one of two paths</h3>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>Original Medicare + Medicare Supplement</h3><p>Parts A and B from the government, plus a Medicare Supplement (Medigap) policy that helps pay costs Original Medicare doesn't, like the 20% coinsurance. Add a Part D drug plan. Use any doctor in the U.S. who accepts Medicare.</p></div>
-    <div class="card"><h3>Medicare Advantage (Part C)</h3><p>A private plan approved by Medicare that bundles Parts A and B, and usually drug coverage. Plans have a yearly limit on out-of-pocket costs, usually use a network, and many add extras like dental, vision and hearing.</p></div>
+  <div class="paths2">
+    <div class="path p1"><span class="tag">Path 1</span><h4>Original Medicare + Supplement</h4>
+      <div class="blk gov">Part A + Part B<small>from Medicare</small></div><div class="plus">+</div>
+      <div class="blk">Medicare Supplement<small>pays most of the 20% and deductibles</small></div><div class="plus">+</div>
+      <div class="blk">Part D drug plan</div>
+      <ul class="facts"><li>Any doctor in the U.S. who takes Medicare</li><li>Usually no referrals</li><li>Higher monthly premium, fewer bills later</li></ul></div>
+    <div class="path p2"><span class="tag">Path 2</span><h4>Medicare Advantage (Part C)</h4>
+      <div class="blk gov">Part A + Part B<small>you still have Medicare</small></div><div class="plus">&darr;</div>
+      <div class="blk tall">One Medicare Advantage plan<small>from a private company, usually includes drug coverage</small></div>
+      <ul class="facts"><li>Usually a network of doctors</li><li>Yearly limit on what you pay</li><li>Often extras like dental, vision, hearing</li></ul></div>
   </div>
   <p class="note">There's no single best choice. It depends on your doctors, your prescriptions, how you travel and what you want to spend. That's the conversation we have with you.</p>
   <p class="note" id="gaps"><strong>What Original Medicare doesn't cover:</strong> most dental care, eye exams for glasses, hearing aids and non-medical long-term care. <a href="/blog/what-medicare-doesnt-cover/">See the full list and ways to fill the gaps.</a></p>
@@ -27,10 +34,13 @@
 <section class="paper" id="turning-65"><div class="wrap prose">
   <span class="eyebrow">Turning 65</span>
   <h2>Your sign-up window is 7 months.</h2>
-  <p class="lead-dark">It opens 3 months before your birthday month and closes 3 months after. Here's an example for someone turning 65 on June 15.</p>
+  <p class="lead-dark">It opens 3 months before your birthday month and closes 3 months after. Pick your birthday to see your own months. (Shown: a June 15 birthday.)</p>
 </div><div class="wrap">
-  <figure class="ievp" aria-label="Medicare 7-month sign-up window example for a June 15 birthday">
-    <div class="ievp-row">
+  <div class="ievp-pick"><label for="bm">Your birthday</label>
+    <select id="bm" aria-label="Birth month"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option selected>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
+    <select id="bd" aria-label="Birth day"></select></div>
+  <figure class="ievp" id="ievp" aria-live="polite" aria-label="Your Medicare 7-month sign-up window">
+    <div class="ievp-row" id="ievp-row">
       <div class="m early"><b>Mar</b><span>3 months before</span></div>
       <div class="m early"><b>Apr</b><span>2 months before</span></div>
       <div class="m early"><b>May</b><span>1 month before</span></div>
@@ -40,13 +50,43 @@
       <div class="m late"><b>Sep</b><span>Window closes</span></div>
     </div>
     <div class="ievp-keys">
-      <div class="k early"><strong>Sign up Mar&ndash;May</strong> (best)<br>Coverage starts <strong>June 1</strong>, your birthday month. No gap.</div>
-      <div class="k late"><strong>Sign up Jun&ndash;Sep</strong><br>Coverage starts the <strong>1st of the month after</strong> you sign up.</div>
-      <div class="k miss"><strong>Miss it?</strong><br>You may wait for a later window and pay a <a href="/calculators/">late penalty</a>, unless you have coverage from a current job.</div>
+      <div class="k early"><strong>Sign up <span id="ke">Mar&ndash;May</span></strong> (best)<br>Coverage starts <strong id="kc">June 1</strong>. No gap.</div>
+      <div class="k late"><strong>Sign up <span id="kl">Jun&ndash;Sep</span></strong><br>Coverage starts the <strong>1st of the month after</strong> you sign up.</div>
+      <div class="k miss"><strong>Miss it?</strong> The window closes <strong id="kx">September 30</strong>.<br>You may wait for a later window and pay a <a href="/calculators/">late penalty</a>, unless you have coverage from a current job.</div>
     </div>
     <p class="ievp-foot"><strong>Still working at 65?</strong> Different rules may let you wait. <a href="/business-owners/">See how it works</a>. Birthday on the 1st? Everything shifts one month earlier. Not sure of your dates? <a href="{{TEL}}">Call or text (830) 360-9673</a>.</p>
   </figure>
 </div><div class="wrap prose">
+  
+<script>
+(function(){
+ var M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ var bm=document.getElementById("bm"),bd=document.getElementById("bd"),row=document.getElementById("ievp-row");
+ if(!bm||!row)return;
+ for(var d=1;d<=31;d++){var o=document.createElement("option");o.textContent=d;if(d===15)o.selected=true;bd.appendChild(o);}
+ function ab(i){return M[(i%12+12)%12].slice(0,3)}
+ function full(i){return M[(i%12+12)%12]}
+ var last=[31,28,31,30,31,30,31,31,30,31,30,31];
+ function draw(){
+  var m=bm.selectedIndex, d=+bd.value, first=(d===1);
+  var e=first?m-1:m; // the month Medicare treats as your 65th
+  var start=e-3, h="";
+  for(var k=0;k<7;k++){
+   var i=start+k, cls=k<3?"early":(k===3?"bday":"late");
+   var lab=k<3?(3-k)+(3-k===1?" month":" months")+" before":(k===3?(first?"Eligible month":"Turn 65"):(k-3)+(k-3===1?" month":" months")+" after");
+   if(k===6)lab="Window closes";
+   if(first&&k===4)lab="Your birthday";if(first&&k===5)lab="1 month after";
+   h+='<div class="m '+cls+'"><b>'+ab(i)+'</b><span>'+lab+'</span></div>';
+  }
+  row.innerHTML=h;
+  document.getElementById("ke").textContent=ab(start)+"\u2013"+ab(start+2);
+  document.getElementById("kc").textContent=full(e)+" 1";
+  document.getElementById("kl").textContent=ab(e)+"\u2013"+ab(e+3);
+  document.getElementById("kx").textContent=full(e+3)+" "+last[((e+3)%12+12)%12];
+ }
+ bm.onchange=bd.onchange=draw; draw();
+})();
+</script>
   <details class="more-detail"><summary>The details, in words</summary>
   <p>You can first sign up for Medicare during a 7-month window: the 3 months before the month you turn 65, your birthday month, and the 3 months after. If you sign up in the first 3 months, coverage usually starts the 1st of your birthday month. If you sign up in your birthday month or the last 3 months, coverage starts the 1st of the month after you sign up. If your birthday is on the 1st of the month, the whole window shifts one month earlier.</p>
   </details>
