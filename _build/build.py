@@ -74,9 +74,9 @@ POSTS = [
     ("medicare-parts-a-b-c-d-explained", "Medicare Parts A, B, C and D, Explained",
      "What Medicare Parts A, B, C and D cover, what they cost in 2027, and where a Medicare Supplement fits.",
      "2026-12-11", "Hospital, medical, Medicare Advantage and drug coverage, with 2027 costs."),
-    ("medigap-plan-g-vs-plan-n", "Medigap Plan G vs. Plan N: What's the Difference?",
-     "Medicare Supplement Plan G vs. Plan N: what both cover, the $20 and $50 copays, excess charges, and how to choose.",
-     "2026-12-11", "What both cover, where they differ, and who each one tends to fit."),
+    ("medigap-plan-g-vs-plan-n", "Plan G vs. Plan N: Which One Costs You Less?",
+     "Medigap Plan G vs. Plan N in plain English: 2027 costs, copays, excess charges, and how many doctor visits it takes for Plan G to pay off.",
+     "2026-12-11", "What's the same, what's different, and how to tell which one costs you less."),
     ("how-medicare-advantage-works", "How Medicare Advantage Works",
      "How Medicare Advantage (Part C) plans work: networks, the yearly out-of-pocket limit, prior authorization, extras and switching.",
      "2026-12-11", "Networks, the yearly cost limit, extras, and the trade-offs."),
@@ -145,9 +145,11 @@ def header(active):
 <main>
 """
 
+UPDATED = {"medigap-plan-g-vs-plan-n": ("2026-12-22", "December 22, 2026")}
+
 SHORT = {
     "medicare-parts-a-b-c-d-explained": "Part A is hospital insurance, Part B is medical insurance, Part C (Medicare Advantage) is a private plan that bundles them, and Part D covers prescriptions. In 2027, most people pay $0 for Part A and $209.40 a month for Part B.",
-    "medigap-plan-g-vs-plan-n": "Both cover most of what Original Medicare leaves behind, and neither pays the $292 Part B deductible. Plan G covers Part B excess charges and has no copays. Plan N usually costs less each month, but you pay up to $20 for some office visits and up to $50 for ER visits.",
+    "medigap-plan-g-vs-plan-n": "Both plans help with the big hospital bills. Plan N usually costs less each month, but you pay up to $20 for some doctor visits. If you don't see doctors often, Plan N often costs less overall. If you go a lot, Plan G may be worth the higher price.",
     "how-medicare-advantage-works": "A Medicare Advantage plan is a private, Medicare-approved plan that covers everything Original Medicare does, usually includes drug coverage, and has a yearly limit on what you pay. In exchange, you usually use a network and may need approval for some care.",
     "medicare-part-d-2027-drug-cap": "In 2027, your out-of-pocket costs for covered drugs are capped at $2,400, the deductible is no more than $700, and covered insulin is no more than $35 a month. Skipping Part D without other creditable coverage can mean a lifelong penalty.",
     "what-medicare-doesnt-cover": "Original Medicare doesn't cover most dental care, eye exams for glasses, hearing aids, non-medical long-term care or routine physicals, and has no yearly cap on your 20% share. Supplements, Medicare Advantage or separate policies can fill the gaps.",
@@ -247,13 +249,13 @@ def build():
             post = [x for x in POSTS if x[0] == ps][0]
             extra += '<script type="application/ld+json">' + json.dumps({
                 "@context": "https://schema.org", "@type": "BlogPosting", "headline": post[1], "description": post[2],
-                "datePublished": post[3], "dateModified": post[3], "mainEntityOfPage": url,
+                "datePublished": post[3], "dateModified": UPDATED.get(ps, (post[3],))[0], "mainEntityOfPage": url,
                 "author": {"@type": "Person", "name": "CJ Gardner", "jobTitle": "Founder & CEO", "url": SITE + "/about/"},
                 "publisher": {"@type": "Organization", "name": "Gardner Medicare & Retirement", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}},
                 "image": SITE + "/assets/og/" + ps + ".png"}) + "</script>\n"
             others = [x for x in POSTS if x[0] != ps][:3]
             body = (f'<section class="dark page-hero"><div class="wrap"><span class="eyebrow"><a href="/blog/" style="color:inherit;text-decoration:none">Articles</a></span>'
-                    f'<h1>{post[1].replace("&", "&amp;")}</h1><p class="byline">By CJ Gardner, Founder &amp; CEO · December 11, 2026</p></div></section>'
+                    f'<h1>{post[1].replace("&", "&amp;")}</h1><p class="byline">By CJ Gardner, Founder &amp; CEO · {"Updated " + UPDATED[ps][1] if ps in UPDATED else "December 11, 2026"}</p></div></section>'
                     f'<section><div class="wrap prose article"><aside class="short-answer"><span class="eyebrow">The short answer</span><p>{SHORT.get(ps, "")}</p></aside>{body}{class_box({"still-working-at-65-do-you-need-part-b":"blog-still-working","turning-65-in-new-braunfels-medicare-checklist":"blog-turning65","medicare-supplement-vs-medicare-advantage":"blog-supp-vs-adv","medicare-parts-a-b-c-d-explained":"blog-parts"}[ps]) if ps in CLASS_POSTS else ""}</div></section>'
                     '<section class="paper"><div class="wrap"><span class="eyebrow">Keep reading</span><div class="grid g3" style="margin-top:20px">'
                     + "".join(f'<a class="card" href="/blog/{o[0]}/"><h3>{o[1].replace("&", "&amp;")}</h3><p>{o[4]}</p><span class="more">Read &rarr;</span></a>' for o in others)
@@ -271,7 +273,7 @@ def build():
             urls.append(url)
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     urls += [SITE + "/resources/guides/turning-65-roadmap.pdf", SITE + "/resources/guides/medicare-supplement-vs-medicare-advantage.pdf"]
-    sm += "".join(f"  <url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    sm += "".join(f"  <url><loc>{u}</loc><lastmod>{next((d[0] for k, d in UPDATED.items() if u.endswith("/" + k + "/")), "2026-12-11")}</lastmod></url>\n" for u in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(sm)
     print("built", len(pages), "pages")
 
