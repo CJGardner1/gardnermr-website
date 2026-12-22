@@ -279,3 +279,22 @@ section.first{padding-top:56px}
 }
 .dsteps .st.done p,.dsteps .st.done h4,.dsteps .st.done strong{color:#fff}
 .flow .res.go,.flow .q{color:#fff}
+
+/* phone header: keep logo, button and menu inside the screen */
+@media(max-width:480px){
+  .top .wrap{padding-left:14px;padding-right:14px;gap:10px}
+  .top .logo img{height:44px;width:auto}
+  .top-cta{gap:4px}
+  .top-cta .btn{padding:11px 13px;font-size:14px;letter-spacing:0;white-space:nowrap}
+  .menu-btn{padding:10px 4px 10px 8px}
+}
+/* very small phones: the bottom bar already has the booking button */
+@media(max-width:350px){.top-cta .btn{display:none}}
+/* tables and calculators on small phones */
+@media(max-width:480px){
+  table{font-size:16px}
+  th,td{padding:12px 8px;overflow-wrap:break-word}
+  th{font-size:13px;letter-spacing:.03em}
+  .calc>*{min-width:0}
+}
+@media(max-width:350px){table{font-size:15px}th,td{padding:10px 6px}th{font-size:12px;letter-spacing:0}.wrap{padding-left:18px;padding-right:18px}}
